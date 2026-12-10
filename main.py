@@ -17,12 +17,23 @@ ENTRY = (
 MAX_CHARS = 200
 
 
-def main() -> None:
-    line = ENTRY.strip()
+def normalize_whitespace(text: str) -> str:
+    """Collapse runs of whitespace to single spaces and trim the ends."""
+    return " ".join(text.split())
+
+
+def validate_entry(text: str) -> str:
+    """Normalize and check the entry against the bounty gate."""
+    line = normalize_whitespace(text)
     if not line or len(line) > MAX_CHARS:
         raise SystemExit("entry must be 1-200 characters")
     if "\n" in line or "\r" in line:
         raise SystemExit("entry must be exactly one sentence on one line")
+    return line
+
+
+def main() -> None:
+    line = validate_entry(ENTRY)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(line + "\n")
